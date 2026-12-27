@@ -1,0 +1,97 @@
+====================================================================================================
+STATIC ANALYSIS SUMMARY  -  LAB-ENGSE209-W04 (Team: คนรักเดียว)
+Target file      : coldstore_legacy.py
+Total lines      : 331
+Functions        : 8
+Module globals   : global_inventory, global_sensors, global_system_logs, global_current_user, global_is_locked, DATA_FILE_PATH
+====================================================================================================
+
+[1] FUNCTIONS  (line range and length)
+Function                      Start    End    LOC
+-------------------------------------------------
+init_system_data                 24     84     61
+load_data_from_disk              87    104     18
+save_data_to_disk               106    114      9
+process_inbound                 117    178     62
+process_outbound_order          180    214     35
+simulate_sensor_telemetry       217    271     55
+view_inventory_status           274    291     18
+main_menu                       294    328     35
+-------------------------------------------------
+Total LOC inside functions                    293
+
+[2] GLOBAL VARIABLES USED BY EACH FUNCTION  (R = read, W = write/mutate)
+----------------------------------------------------------------------------------------------------
+init_system_data             uses: global_inventory[W]
+                             `global` stmt: global_inventory, global_sensors
+load_data_from_disk          uses: global_inventory[W], DATA_FILE_PATH[R]
+                             `global` stmt: global_inventory
+save_data_to_disk            uses: global_inventory[R], DATA_FILE_PATH[R]
+                             `global` stmt: global_inventory
+process_inbound              uses: global_inventory[RW]
+                             `global` stmt: global_inventory
+process_outbound_order       uses: global_inventory[RW]
+                             `global` stmt: global_inventory
+                             hidden write through alias: global_inventory via 'item'
+simulate_sensor_telemetry    uses: global_inventory[RW], global_sensors[RW]
+                             `global` stmt: global_inventory, global_sensors
+                             hidden write through alias: global_inventory via 'prod'
+view_inventory_status        uses: global_inventory[R]
+                             `global` stmt: global_inventory
+main_menu                    uses: global_current_user[R], DATA_FILE_PATH[R]
+                             `global` stmt: -
+----------------------------------------------------------------------------------------------------
+
+[3] DECISION POINTS  (rough count per function)
+Function                       if  elif  for  while  except  Total   CC~
+------------------------------------------------------------------------
+init_system_data                0     0    0      0       0      0     1
+load_data_from_disk             1     0    0      0       1      2     3
+save_data_to_disk               0     0    0      0       1      1     2
+process_inbound                 3     1    0      0       2      6     7
+process_outbound_order          3     0    0      0       1      4     5
+simulate_sensor_telemetry       3     2    2      0       0      7     8
+view_inventory_status           1     0    1      0       0      2     3
+main_menu                       1     5    0      1       0      7     8
+------------------------------------------------------------------------
+CC~ = approximate cyclomatic complexity = decision points + 1
+
+[4] INTERNAL CALL GRAPH  (caller -> callee, in call order)
+----------------------------------------------------------------------------------------------------
+load_data_from_disk          -> init_system_data, init_system_data, save_data_to_disk
+process_inbound              -> save_data_to_disk, save_data_to_disk
+process_outbound_order       -> save_data_to_disk
+simulate_sensor_telemetry    -> save_data_to_disk
+main_menu                    -> load_data_from_disk, view_inventory_status, process_inbound, process_outbound_order, simulate_sensor_telemetry, save_data_to_disk, save_data_to_disk
+----------------------------------------------------------------------------------------------------
+save_data_to_disk() is called 7 times from: load_data_from_disk, process_inbound, process_outbound_order, simulate_sensor_telemetry, main_menu
+
+[5] DATA RECORDS FOUND IN DICT LITERALS (for the ER diagram)
+
+  InventoryItem  (first dict literal at line 28)
+    - name                         str
+    - category                     str
+    - quantity                     int
+    - unit                         str
+    - price_per_unit               float
+    - zone_id                      str
+    - temp_min                     float
+    - temp_max                     float
+    - mfg_date                     str
+    - base_expiry_date             str
+    - current_expiry_date          str
+    - degradation_penalty_hours    int
+
+  SensorReading  (first dict literal at line 244)
+    - reading_id                   str
+    - zone_id                      (from variable 'target_zone')
+    - temperature                  float
+    - humidity                     float
+    - timestamp                    (from variable 'timestamp')
+
+[6] TOP HOTSPOTS BY SIZE AND COMPLEXITY
+  1. simulate_sensor_telemetry  LOC=55   decisions=7   writes=global_inventory, global_sensors
+  2. main_menu                  LOC=35   decisions=7   writes=-
+  3. process_inbound            LOC=62   decisions=6   writes=global_inventory
+
+====================================================================================================
